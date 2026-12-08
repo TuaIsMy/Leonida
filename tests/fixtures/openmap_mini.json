@@ -1,0 +1,9 @@
+[
+  {"id": "f-1", "kind": "flamingo", "x": 547.0, "y": 416.0, "name": "Cocaine Flamingo", "type": "Cocaine Flamingo", "description": "Behind the test bush", "region": "vice"},
+  {"id": "f-2", "kind": "flamingo", "x": 300.0, "y": 300.0, "name": "Cocaine Flamingo", "type": "Cocaine Flamingo", "description": "", "region": "gellhorn"},
+  {"id": "h-1", "kind": "hunting", "x": 400.0, "y": 600.0, "name": "Swamp Hunting Spot", "type": "Hunting", "description": "A good place to find Leonida panthers and black bears.", "area": "Watson Bay", "region": "watson"},
+  {"id": "h-2", "kind": "hunting", "x": 410.0, "y": 610.0, "name": "Albino Alligator", "type": "Hunting", "description": "In the water."},
+  {"id": "r-1", "kind": "race", "x": 409.0, "y": 311.0, "name": "Test Mountain - Cycling Trial", "type": "Race", "description": "", "region": "kalaga"},
+  {"id": "v-1", "kind": "vehicle", "x": 450.0, "y": 450.0, "name": "Canis Gunrunner", "type": "Standout vehicle", "description": ""},
+  {"id": "u-1", "kind": "underwater", "x": null, "y": null, "name": "Lost Anchor", "type": "Underwater discovery", "description": ""}
+]

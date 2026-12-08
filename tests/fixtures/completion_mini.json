@@ -1,0 +1,12 @@
+{
+  "name": "Dati FITTIZI per i test, stesso formato del file soglie di GTA6Maps",
+  "canonical_site": "https://example.test",
+  "updated": "2026-01-01",
+  "trophy_name": "Test Trophy",
+  "missable_items": false,
+  "thresholds": [
+    {"category": "Cocaine Flamingos", "required_for_100": 10, "total_in_game": 12},
+    {"category": "Combined Stunts", "required_for_100": 30, "total_in_game": 40, "trophy_threshold": 25,
+     "breakdown": {"stunt_jumps": 20, "base_jumps": 20}}
+  ]
+}

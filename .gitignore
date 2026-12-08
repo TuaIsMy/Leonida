@@ -1,0 +1,23 @@
+# segreti
+.env
+
+# ambiente Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# dati scaricati con scripts/import_atlas.py (si rigenerano, e hanno la loro licenza)
+data/*
+!data/places.sample.json
+
+# log
+logs/
+*.log
+
+# IDE
+.idea/
+.vscode/
+
+# log temporanei degli script
+logs-*.txt

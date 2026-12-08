@@ -1,0 +1,13 @@
+{
+  "source": {"note": "Dati FITTIZI per i test, stesso formato dello snapshot GTADB del Leonida Atlas."},
+  "landmarks": [
+    {"id": "L1", "inGameAddress": "Test Grand Hotel, Sea Side, Vice Beach", "inGameCoordinates": [1000.0, 3000.0], "tags": ["hotel"]},
+    {"id": "L2", "inGameAddress": "Bullet Barn, Rockridge, Vice City", "inGameCoordinates": [-1000.0, 500.0], "tags": ["#guns", "enterable", "retail"]},
+    {"id": "L3", "inGameAddress": "Ammu-Nation, Docks, Vice City", "inGameCoordinates": [500.0, 2500.0], "tags": ["retail"]},
+    {"id": "L4", "inGameAddress": "Far Guns, Port Gellhorn", "inGameCoordinates": [-6000.0, 3000.0], "tags": ["#guns"]},
+    {"id": "L5", "inGameAddress": "Hidden Guns, Vice City", "inGameCoordinates": null, "tags": ["#guns", "unconfirmed"]},
+    {"id": "L6", "inGameAddress": "Sunny Gas, Sea Side, Vice Beach", "inGameCoordinates": [1100.0, 3100.0], "tags": ["#gas"]},
+    {"id": "L7", "inGameAddress": "Mystery Spot?, Leonida", "inGameCoordinates": [], "tags": []},
+    {"id": "L8", "inGameAddress": "", "inGameCoordinates": [0.0, 0.0], "tags": ["residential"]}
+  ]
+}

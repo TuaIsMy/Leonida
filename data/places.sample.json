@@ -1,0 +1,26 @@
+[
+  {
+    "name": "ESEMPIO Luogo A",
+    "category": "negozio",
+    "region": "Regione di prova 1",
+    "x": 0.25,
+    "y": 0.40,
+    "description": "Voce fittizia solo per testare il bot."
+  },
+  {
+    "name": "ESEMPIO Luogo B",
+    "category": "salto acrobatico",
+    "region": "Regione di prova 2",
+    "x": 0.70,
+    "y": 0.65,
+    "description": "Voce fittizia solo per testare il bot."
+  },
+  {
+    "name": "ESEMPIO Luogo C",
+    "category": "punto di interesse",
+    "region": "Regione di prova 1",
+    "x": null,
+    "y": null,
+    "description": "Voce fittizia senza posizione, per testare la risposta 'posizione sconosciuta'."
+  }
+]
