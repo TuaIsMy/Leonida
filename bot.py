@@ -10,7 +10,7 @@ from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
-from telegram import Update
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Update, WebAppInfo
 from telegram.ext import (
     ApplicationBuilder,
     CommandHandler,
@@ -22,7 +22,9 @@ from telegram.ext import (
 from leonida.completion import Completion
 from leonida.data import Fields, load_places
 from leonida.mapimg import GTADB_BOUNDS, render_map
+from leonida.miniapp_export import miniapp_link
 from leonida.search import PlaceIndex, Result, format_list_for_user, format_result
+from leonida.sources import SOURCES
 from leonida.translate import Translator
 
 load_dotenv()
@@ -60,6 +62,8 @@ MAP_IMAGE = os.getenv("MAP_IMAGE", "")  # percorso immagine mappa, opzionale
 COORDS_MODE = os.getenv("COORDS_MODE", "normalized")
 MAP_BOUNDS = tuple(float(v) for v in os.getenv("MAP_BOUNDS", ",".join(map(str, GTADB_BOUNDS))).split(","))
 MAP_CROP = int(os.getenv("MAP_CROP", "800"))  # lato del ritaglio in pixel della mappa
+# Mini App (pagina su GitHub Pages, vedi README). Vuoto = niente /mappa ne' bottoni.
+MINIAPP_URL = os.getenv("MINIAPP_URL", "").strip()
 ALLOWED = {int(x) for x in os.getenv("ALLOWED_USER_IDS", "").split(",") if x.strip()}
 
 # Nomi dei campi per dataset generici (il formato GTADB/Atlas e' riconosciuto da solo)
@@ -70,17 +74,6 @@ FIELDS = Fields(
     x=os.getenv("FIELD_X", "x"),
     y=os.getenv("FIELD_Y", "y"),
     desc=os.getenv("FIELD_DESC", "description"),
-)
-
-SOURCES = (
-    "Fonti dei dati (tutte CC BY 4.0):\n"
-    "- Luoghi: GTADB / Map GTA contributors (map.gtadb.org), "
-    "snapshot normalizzato dal Leonida Atlas (github.com/navanem/gta6-leonida-atlas).\n"
-    "- Collezionabili, attivita', caccia, gare: Open GTA 6 Map (github.com/fbritoferreira/gta6), "
-    "coordinate convertite.\n"
-    "- Soglie per il 100%: GTA6Maps (gta6maps.io).\n"
-    "- Mappa: Yanis v16 GTA VI Community Map via GTADB, CC BY 4.0, ricolorata dal Leonida Atlas.\n"
-    "Ricostruzione della community: posizioni APPROSSIMATIVE, non e' una mappa ufficiale Rockstar."
 )
 
 SYSTEM_PROMPT = (
@@ -153,8 +146,25 @@ async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         "- il fenicottero piu' vicino al Vice Regal Hotel\n"
         "- caccia pantere / gare a Mount Kalaga\n"
         "/completamento per le soglie del 100%, /fonti per le fonti dei dati.\n"
-        f"Il tuo ID Telegram e': {update.effective_user.id}"
+        + ("/mappa apre la mappa interattiva (filtri e collezionabili trovati).\n" if MINIAPP_URL else "")
+        + f"Il tuo ID Telegram e': {update.effective_user.id}"
     )
+
+
+def map_button(text: str, place_id: str | None = None) -> InlineKeyboardMarkup | None:
+    if not MINIAPP_URL:
+        return None
+    return InlineKeyboardMarkup([[InlineKeyboardButton(text, web_app=WebAppInfo(miniapp_link(MINIAPP_URL, place_id)))]])
+
+
+async def mappa(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    if not allowed(update):
+        return
+    if not MINIAPP_URL:
+        await update.message.reply_text("Mappa non configurata: metti l'indirizzo della pagina in MINIAPP_URL nel .env.")
+        return
+    await update.message.reply_text("Mappa di Leonida: filtri, ricerca e collezionabili trovati.",
+                                    reply_markup=map_button("Apri la mappa"))
 
 
 async def fonti(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -196,17 +206,25 @@ async def handle_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if target:
         img = render_map(target, MAP_IMAGE, COORDS_MODE, MAP_BOUNDS, crop=MAP_CROP)
         if img:
-            await update.message.reply_photo(img, caption=f"{target['name']} (posizione approssimativa)")
+            await update.message.reply_photo(img, caption=f"{target['name']} (posizione approssimativa)",
+                                             reply_markup=map_button("Apri nella mappa", target.get("id")))
+
+
+async def set_menu_button(app) -> None:
+    """Bottone "Mappa" accanto al campo di testo (solo se MINIAPP_URL e' impostato)."""
+    if MINIAPP_URL:
+        await app.bot.set_chat_menu_button(menu_button=MenuButtonWebApp("Mappa", WebAppInfo(MINIAPP_URL)))
 
 
 def main():
     token = os.environ.get("TELEGRAM_TOKEN", "")
     if not token or token.startswith("INSERISCI"):
         raise SystemExit("Manca TELEGRAM_TOKEN nel file .env")
-    app = ApplicationBuilder().token(token).build()
+    app = ApplicationBuilder().token(token).post_init(set_menu_button).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("fonti", fonti))
     app.add_handler(CommandHandler("completamento", completamento))
+    app.add_handler(CommandHandler("mappa", mappa))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
     log.info("Bot avviato (modello: %s, luoghi: %d)", MODEL, len(PLACES))
     app.run_polling(drop_pending_updates=True)

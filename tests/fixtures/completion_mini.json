@@ -7,6 +7,8 @@
   "thresholds": [
     {"category": "Cocaine Flamingos", "required_for_100": 10, "total_in_game": 12},
     {"category": "Combined Stunts", "required_for_100": 30, "total_in_game": 40, "trophy_threshold": 25,
-     "breakdown": {"stunt_jumps": 20, "base_jumps": 20}}
+     "breakdown": {"stunt_jumps": 20, "base_jumps": 20}},
+    {"category": "Main Story Missions", "required_for_100": 5, "total_in_game": 5},
+    {"category": "Vehicles Scanned (WAiNK)", "required_for_100": 7, "total_in_game": 9}
   ]
 }

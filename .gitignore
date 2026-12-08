@@ -21,3 +21,6 @@ logs/
 
 # log temporanei degli script
 logs-*.txt
+
+# sito generato della Mini App
+build/

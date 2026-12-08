@@ -13,6 +13,9 @@ Bot Telegram (python-telegram-bot v21, long polling) che risponde su Leonida (GT
 - Dati: `python scripts\import_atlas.py` (versioni fissate per commit + SHA-256).
 - Pre-traduzione: `python scripts\translate_descriptions.py gemma3:12b` (riprendibile).
 - Prova modello: `python scripts\check_llm.py <modello>`.
+- Test JS (progressi della Mini App): `node --test "tests/js/*.test.mjs"`.
+- Mini App: `python scripts\build_miniapp.py` (sito in build/miniapp/), `python scripts\deploy_miniapp.py`
+  (force-push su gh-pages: e' un push, solo con l'ok dell'utente).
 - Prova senza Telegram: importare `bot` con le variabili d'ambiente e chiamare
   `handle_text` con oggetti finti (Update con `message.reply_text/reply_photo` async).
 
@@ -25,6 +28,12 @@ Bot Telegram (python-telegram-bot v21, long polling) che risponde su Leonida (GT
 - Luoghi senza posizione: "posizione sconosciuta", mai stimati. Distanze solo tra luoghi con posizione.
 - Mappa: ritaglio + pin con Pillow. Niente `sendLocation` (coordinate non reali).
 - `ALLOWED_USER_IDS` limita gli utenti. Un token = una sola istanza in polling.
+- Mini App: pagina statica (`miniapp/`, niente framework, Leaflet locale, niente CDN tranne
+  telegram-web-app.js). Coordinate GTADB in Leaflet CRS.Simple con latlng = [y, x]. Progressi in
+  CloudStorage, chiavi `f_<kind>_<n>`, valori di id separati da virgola (max 4096 caratteri);
+  `localStorage` e' solo copia. Un "trovato" e' legato all'id: il deploy si ferma se un id cambia
+  nome o posizione. Segnabili solo i kinds di `COUNTERS` in `leonida/miniapp_export.py`.
+  Gli URL degli asset hanno `?v=__BUILD__`, sostituito dal build (cache di Telegram).
 
 ## Dati e coordinate (verificati, non cambiarli senza rifare la verifica)
 - Tutto in unita' GTADB: x verso est, y verso nord; circa 2 m per unita' (taratura community).
@@ -43,6 +52,6 @@ Bot Telegram (python-telegram-bot v21, long polling) che risponde su Leonida (GT
 - NON usare dati IGN (proprietari) ne' GTAVIMap/derivati (licenza non verificata).
 
 ## Idee non ancora fatte
-- Tracciamento progressi (segnare cosa ho trovato, "quanti mi mancano", "il piu' vicino non preso").
-- Messaggi vocali (faster-whisper + Piper) e Mini App che apre l'Atlas online.
-- Mai provato su Telegram vero ne' sul MacBook M1.
+- Messaggi vocali (faster-whisper + Piper).
+- "Il piu' vicino non preso" in chat: il bot non vede i progressi della Mini App.
+- Mai provato su Telegram vero ne' sul MacBook M1 (Mini App compresa: CloudStorage, `?p=`, fluidita').

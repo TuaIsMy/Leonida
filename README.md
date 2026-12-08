@@ -39,7 +39,11 @@ leonida/mapimg.py       ritaglio mappa con pin (Pillow)
 scripts/import_atlas.py scarica dati e mappa nella cartella data/
 scripts/check_llm.py    prova il modello: token, tempi, memoria
 scripts/autostart-windows.ps1  avvio automatico su Windows
-tests/                  test con dati fittizi (pytest)
+leonida/miniapp_export.py  dati per la Mini App: punti, contatori, controllo id, link
+miniapp/                pagina della Mini App (HTML/JS, Leaflet 1.9.4 in vendor/)
+scripts/build_miniapp.py   genera il sito in build/miniapp/
+scripts/deploy_miniapp.py  pubblica il sito sul branch gh-pages (GitHub Pages)
+tests/                  test con dati fittizi (pytest); tests/js/ con node --test
 ```
 
 ## Installazione
@@ -155,8 +159,51 @@ secondo sulla 4070 Super. `OLLAMA_KEEP_ALIVE` decide quanto resta caricato.
 python -m pytest
 ```
 
+```powershell
+node --test "tests/js/*.test.mjs"
+```
+
 I test usano dati fittizi (`tests/fixtures/`), quindi girano anche senza scaricare nulla.
 Se `data/gtadb-landmarks.json` esiste, un test in piu' controlla i conteggi dello snapshot reale.
+
+## Mini App (mappa interattiva)
+
+`/mappa`, il bottone "Mappa" accanto al campo di testo e "Apri nella mappa" sotto le foto aprono
+una pagina dentro Telegram: mappa spostabile, filtri per categoria, ricerca per nome, scheda del
+punto e "Segna come trovato" per collezionabili e attivita', con il pannello dei progressi accanto
+alle soglie del 100% (GTA6Maps). La pagina e' statica (GitHub Pages): funziona a PC spento.
+
+- **Progressi**: salvati nel CloudStorage di Telegram (per utente, uguali su iPhone e iPad) con copia
+  nel dispositivo. Aperta fuori da Telegram, la pagina li tiene solo nel browser. Il bot in chat
+  non li vede.
+- **Id**: un "trovato" e' legato all'`id` del dataset. `deploy_miniapp.py` confronta gli id con
+  l'ultima pubblicazione e si ferma se un id ora indica un punto con nome o posizione diversi
+  (`--force` per pubblicare lo stesso).
+- La pagina e i dati sono pubblici (chi ha l'indirizzo li vede): sono gia' dati CC BY 4.0.
+
+Pubblicazione (dal PC, con i dati di `import_atlas.py` e la cache delle traduzioni):
+
+```powershell
+python scripts\deploy_miniapp.py
+```
+
+La prima volta: su GitHub, Settings -> Pages -> Source "Deploy from a branch", branch `gh-pages`,
+cartella `/ (root)`. Poi nel `.env` metti `MINIAPP_URL=https://tuaismy.github.io/Leonida/` e riavvia il bot.
+
+Prova in locale senza Telegram:
+
+```powershell
+python scripts\build_miniapp.py
+```
+
+```powershell
+python -m http.server 8765 -d build/miniapp
+```
+
+Verificato nel browser (fuori da Telegram, 8/12/2026): mappa, ricerca, scheda, "trovato" che resta
+dopo il ricaricamento, link `?p=<id>`. **Non ancora verificato**: dentro Telegram (CloudStorage,
+bottoni, se Telegram conserva `?p=` nell'indirizzo del bottone) e fluidita' su iPhone con molti
+filtri accesi.
 
 ## Avvio automatico su Windows
 
@@ -181,9 +228,8 @@ avvia gia' da solo all'accesso; se e' spento il bot risponde comunque con i dati
   `faster-whisper` (modello `small` sul PC, `base` sull'M1) -> stessa `handle_text` ->
   risposta sintetizzata con Piper (voce italiana `it_IT-paola-medium` o `it_IT-riccardo-x_low`)
   -> conversione in OGG/Opus con ffmpeg -> `reply_voice`. Nomi delle voci da ricontrollare.
-- **Mini App**: un bottone `WebAppInfo` che apre l'Atlas. Il sito pubblico e' gia' HTTPS: per
-  aprire quello non serve alcun tunnel. Il tunnel (Cloudflare Tunnel) serve solo se ospiti una
-  copia tua dell'Atlas sul PC.
+- **Progressi in chat** ("il piu' vicino non preso"): il bot non legge il CloudStorage della
+  Mini App; servirebbe che la pagina gli mandi i progressi.
 
 ## Fonti e licenze
 
@@ -200,6 +246,7 @@ avvia gia' da solo all'accesso; se e' spento il bot risponde comunque con i dati
   scarica solo file di dati che l'Atlas stesso dichiara CC BY 4.0, quindi l'AGPL non si applica al bot.
   L'AGPL ti riguarderebbe se ospiti una copia **modificata** dell'Atlas raggiungibile da altri
   (es. Mini App dietro tunnel): in quel caso devi offrire il sorgente modificato agli utenti.
+- **Leaflet** 1.9.4 (mappa della Mini App): BSD-2-Clause, copia in `miniapp/vendor/leaflet/` con licenza e SHA-256.
 - Rockstar Games e Take-Two possiedono marchi e contenuti di GTA.
 
 I file in `data/` scaricati dallo script non sono nel repository git (vedi `.gitignore`).

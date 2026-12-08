@@ -89,6 +89,11 @@ class Completion:
             s += " [" + ", ".join(f"{BREAKDOWN_IT.get(k, k)} {v}" for k, v in t["breakdown"].items()) + "]"
         return s
 
+    def line(self, name: str) -> str | None:
+        """Testo italiano della soglia con quel nome (come nel file GTA6Maps), None se assente."""
+        t = self.by_name.get(name)
+        return self._line(t) if t else None
+
     def for_category(self, key: str | None) -> list[str]:
         return [self._line(self.by_name[n]) for n in CATEGORY_TO_THRESHOLDS.get(key or "", [])
                 if n in self.by_name]
