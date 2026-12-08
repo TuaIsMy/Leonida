@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mappa di Leonida</title>
+<!-- Obbligatorio per le Mini App, prima degli altri script -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css?v=6b87fc8eff">
+</head>
+<body>
+<div id="map"></div>
+
+<header id="bar">
+  <input id="q" type="search" placeholder="Cerca un luogo..." autocomplete="off" enterkeyhint="search">
+  <button id="btn-filters" type="button" title="Filtri">Filtri</button>
+  <button id="btn-progress" type="button" title="Progressi">100%</button>
+  <button id="btn-sources" type="button" title="Fonti">i</button>
+</header>
+<ul id="results" hidden></ul>
+<div id="notice" hidden></div>
+
+<section id="sheet" hidden>
+  <button class="close" type="button" aria-label="Chiudi">&times;</button>
+  <h2 id="sheet-name"></h2>
+  <p id="sheet-meta" class="hint"></p>
+  <p id="sheet-desc"></p>
+  <p id="sheet-pos" class="hint"></p>
+  <button id="sheet-found" type="button" hidden></button>
+  <p id="sheet-error" class="error" hidden></p>
+</section>
+
+<section id="panel" hidden>
+  <button class="close" type="button" aria-label="Chiudi">&times;</button>
+  <div id="panel-body"></div>
+</section>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="app.js?v=6b87fc8eff"></script>
+</body>
+</html>
